@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ cuenta.codigo }} · Plan de cuentas{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'cuentas:lista' %}">Plan de cuentas</a></li>
+  <li class="breadcrumb-item active">{{ cuenta.codigo }}</li>
+</ol></nav>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <h1 class="h3 mb-0">{{ cuenta.codigo }} · {{ cuenta.nombre }}</h1>
+  {% if puede_escribir %}
+  <div class="d-flex gap-2">
+    <a href="{% url 'cuentas:editar' cuenta.pk %}" class="btn btn-primary">Editar</a>
+    <form method="post" action="{% url 'cuentas:alternar_activa' cuenta.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-secondary">{% if cuenta.activa %}Desactivar{% else %}Activar{% endif %}</button>
+    </form>
+    <a href="{% url 'cuentas:eliminar' cuenta.pk %}" class="btn btn-outline-danger">Eliminar</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card mb-4"><div class="card-body">
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9">{{ cuenta.get_tipo_display }}</dd>
+    <dt class="col-sm-3">Naturaleza</dt><dd class="col-sm-9">{{ cuenta.get_naturaleza_display }}</dd>
+    <dt class="col-sm-3">Nivel</dt><dd class="col-sm-9">{{ cuenta.nivel }}</dd>
+    <dt class="col-sm-3">Cuenta padre</dt>
+    <dd class="col-sm-9">{% if cuenta.padre %}<a href="{% url 'cuentas:detalle' cuenta.padre.pk %}">{{ cuenta.padre }}</a>{% else %}—{% endif %}</dd>
+    <dt class="col-sm-3">Imputable</dt><dd class="col-sm-9">{% if cuenta.acepta_movimientos %}Sí{% else %}No (cuenta de agrupación){% endif %}</dd>
+    <dt class="col-sm-3">Estado</dt><dd class="col-sm-9">{% if cuenta.activa %}Activa{% else %}Inactiva{% endif %}</dd>
+    <dt class="col-sm-3">Movimientos</dt><dd class="col-sm-9">{{ total_movimientos }}</dd>
+  </dl>
+</div></div>
+
+{% if not cuenta.acepta_movimientos %}
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h5 mb-0">Subcuentas</h2>
+  {% if puede_escribir %}<a href="{% url 'cuentas:crear' %}?padre={{ cuenta.pk }}" class="btn btn-sm btn-outline-primary">Agregar subcuenta</a>{% endif %}
+</div>
+<div class="card"><ul class="list-group list-group-flush">
+  {% for h in hijas %}
+  <li class="list-group-item"><a href="{% url 'cuentas:detalle' h.pk %}"><span class="font-monospace">{{ h.codigo }}</span> · {{ h.nombre }}</a>{% if not h.activa %} <span class="badge text-bg-secondary">Inactiva</span>{% endif %}</li>
+  {% empty %}
+  <li class="list-group-item text-muted">Sin subcuentas.</li>
+  {% endfor %}
+</ul></div>
+{% endif %}
+{% endblock %}

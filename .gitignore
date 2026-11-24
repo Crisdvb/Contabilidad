@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+db.sqlite3
+staticfiles/
+.idea/
+# .vscode: se versiona solo launch.json; el resto (settings.json, etc.) es local.
+.vscode/*
+!.vscode/launch.json
+*.log

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Inicio · Contabilidad{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Inicio</h1>
+{% if empresa_activa %}
+  <div class="card">
+    <div class="card-body">
+      <h2 class="h5">{{ empresa_activa.razon_social }}</h2>
+      <p class="mb-1 text-muted">RIF: {{ empresa_activa.rif }} · Moneda: {{ empresa_activa.moneda_funcional }}</p>
+      <p class="mb-0 text-muted">Rol: {{ rol_activo|default:"—" }}</p>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-warning">
+    No hay una empresa activa.
+    <a href="{% url 'empresas:seleccionar' %}" class="alert-link">Seleccionar empresa</a>.
+    Si no ve ninguna, pida a un administrador que le asigne una desde el panel de administración.
+  </div>
+{% endif %}
+{% endblock %}

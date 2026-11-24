@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Anular {{ comprobante }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Anular comprobante</h1>
+<div class="card" style="max-width: 720px"><div class="card-body">
+  <p>Se anulará <strong>{{ comprobante }}</strong> ({{ comprobante.fecha|date:"d/m/Y" }}). El comprobante se conserva con su número; no se borra.</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+    {% endif %}
+    {% include "partials/_form_field.html" with field=form.motivo %}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-danger">Anular</button>
+      <a href="{% url 'comprobantes:detalle' comprobante.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

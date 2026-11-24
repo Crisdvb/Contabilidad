@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ comprobante }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'comprobantes:lista' %}">Comprobantes</a></li>
+  <li class="breadcrumb-item active">{{ comprobante }}</li>
+</ol></nav>
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+  <h1 class="h3 mb-0">{{ comprobante }}
+    <span class="badge text-bg-{% if comprobante.estado == 'CONTABILIZADO' %}success{% elif comprobante.estado == 'ANULADO' %}danger{% else %}warning{% endif %} fs-6 align-middle">{{ comprobante.get_estado_display }}</span>
+  </h1>
+  {% if puede_escribir %}
+  <div class="d-flex gap-2">
+    {% if comprobante.es_borrador %}
+      <a href="{% url 'comprobantes:editar' comprobante.pk %}" class="btn btn-outline-primary">Editar</a>
+      <form method="post" action="{% url 'comprobantes:contabilizar' comprobante.pk %}">
+        {% csrf_token %}<button type="submit" class="btn btn-success">Contabilizar</button>
+      </form>
+      <a href="{% url 'comprobantes:eliminar' comprobante.pk %}" class="btn btn-outline-danger">Eliminar</a>
+    {% elif comprobante.estado == 'CONTABILIZADO' %}
+      <a href="{% url 'comprobantes:anular' comprobante.pk %}" class="btn btn-outline-danger">Anular</a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="card mb-4"><div class="card-body">
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Tipo</dt><dd class="col-sm-9">{{ comprobante.get_tipo_display }}</dd>
+    <dt class="col-sm-3">Fecha</dt><dd class="col-sm-9">{{ comprobante.fecha|date:"d/m/Y" }}</dd>
+    <dt class="col-sm-3">Período</dt><dd class="col-sm-9">{{ comprobante.periodo }}</dd>
+    <dt class="col-sm-3">Glosa</dt><dd class="col-sm-9">{{ comprobante.glosa }}</dd>
+    {% if comprobante.estado == 'ANULADO' %}
+    <dt class="col-sm-3">Motivo de anulación</dt><dd class="col-sm-9">{{ comprobante.motivo_anulacion }}</dd>
+    {% endif %}
+  </dl>
+</div></div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm mb-0 align-middle">
+      <thead class="table-light">
+        <tr><th>Cuenta</th><th>Glosa</th><th class="text-end">Debe</th><th class="text-end">Haber</th></tr>
+      </thead>
+      <tbody>
+        {% for d in detalles %}
+        <tr>
+          <td><span class="font-monospace">{{ d.cuenta.codigo }}</span> · {{ d.cuenta.nombre }}</td>
+          <td>{{ d.glosa }}</td>
+          <td class="text-end">{% if d.debe %}{{ d.debe|floatformat:2 }}{% endif %}</td>
+          <td class="text-end">{% if d.haber %}{{ d.haber|floatformat:2 }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot class="table-light fw-semibold">
+        <tr>
+          <td colspan="2" class="text-end">Totales</td>
+          <td class="text-end">{{ total_debe|floatformat:2 }}</td>
+          <td class="text-end">{{ total_haber|floatformat:2 }}</td>
+        </tr>
+        {% if not cuadra %}
+        <tr><td colspan="4" class="text-danger text-end">El comprobante no cuadra: no podrá contabilizarse.</td></tr>
+        {% endif %}
+      </tfoot>
+    </table>
+  </div>
+</div>
+{% endblock %}

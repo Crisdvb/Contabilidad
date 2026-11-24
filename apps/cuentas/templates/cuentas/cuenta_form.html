@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ titulo }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{{ titulo }}</h1>
+<div class="card" style="max-width: 720px"><div class="card-body">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+    {% endif %}
+    {% include "partials/_form_field.html" with field=form.codigo %}
+    {% include "partials/_form_field.html" with field=form.nombre %}
+    {% include "partials/_form_field.html" with field=form.padre %}
+    {% include "partials/_form_field.html" with field=form.tipo %}
+    {% include "partials/_form_field.html" with field=form.naturaleza %}
+    {% include "partials/_form_field.html" with field=form.acepta_movimientos %}
+    {% include "partials/_form_field.html" with field=form.activa %}
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-primary">Guardar</button>
+      <a href="{% if cuenta %}{% url 'cuentas:detalle' cuenta.pk %}{% else %}{% url 'cuentas:lista' %}{% endif %}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Plan de cuentas · {{ empresa_activa.razon_social }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Plan de cuentas</h1>
+  {% if puede_escribir %}<a href="{% url 'cuentas:crear' %}" class="btn btn-primary">Nueva cuenta</a>{% endif %}
+</div>
+
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4">{{ filtro.q.label_tag }}{{ filtro.q }}</div>
+    <div class="col-md-2">{{ filtro.tipo.label_tag }}{{ filtro.tipo }}</div>
+    <div class="col-md-2">{{ filtro.estado.label_tag }}{{ filtro.estado }}</div>
+    <div class="col-md-2">{{ filtro.imputable.label_tag }}{{ filtro.imputable }}</div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-secondary">Filtrar</button>
+      <a href="{% url 'cuentas:lista' %}" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-sm table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Naturaleza</th><th class="text-center">Imputable</th><th class="text-center">Activa</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for c in cuentas %}
+        <tr class="{% if not c.acepta_movimientos %}fw-semibold{% endif %}{% if not c.activa %} text-muted{% endif %}">
+          <td class="font-monospace"><a href="{% url 'cuentas:detalle' c.pk %}">{{ c.codigo }}</a></td>
+          <td style="padding-left: {{ c.nivel }}rem">{{ c.nombre }}</td>
+          <td>{{ c.get_tipo_display }}</td>
+          <td>{{ c.get_naturaleza_display }}</td>
+          <td class="text-center">{% if c.acepta_movimientos %}<span class="badge text-bg-primary">Sí</span>{% endif %}</td>
+          <td class="text-center">{% if c.activa %}<span class="badge text-bg-success">Sí</span>{% else %}<span class="badge text-bg-secondary">No</span>{% endif %}</td>
+          <td class="text-end">{% if puede_escribir %}<a href="{% url 'cuentas:editar' c.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-3">
+          No hay cuentas que coincidan. Para cargar el plan base use <code>python manage.py cargar_plan_cuentas_ve --rif {{ empresa_activa.rif }}</code>.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "partials/_pagination.html" %}
+{% endblock %}

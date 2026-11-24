@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Eliminar borrador{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Eliminar borrador</h1>
+<div class="card" style="max-width: 720px"><div class="card-body">
+  <p>¿Eliminar el borrador <strong>{{ comprobante }}</strong> ({{ comprobante.glosa }})?</p>
+  <p class="text-muted">Esta acción no se puede deshacer. Solo los borradores pueden eliminarse.</p>
+  <form method="post" class="d-flex gap-2">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+    <a href="{% url 'comprobantes:detalle' comprobante.pk %}" class="btn btn-outline-secondary">Cancelar</a>
+  </form>
+</div></div>
+{% endblock %}

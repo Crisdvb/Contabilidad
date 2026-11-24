@@ -1,0 +1,14 @@
+<tr class="linea{% if f.DELETE.value %} d-none{% endif %}">
+  <td>
+    {{ f.cuenta }}
+    {% for e in f.cuenta.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    {% for e in f.non_field_errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+  </td>
+  <td>{{ f.glosa }}</td>
+  <td>{{ f.debe }}{% for e in f.debe.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td>
+  <td>{{ f.haber }}{% for e in f.haber.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td>
+  <td class="text-end">
+    <span class="d-none">{{ f.DELETE }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger quitar-linea" title="Quitar línea" aria-label="Quitar línea">&times;</button>
+  </td>
+</tr>

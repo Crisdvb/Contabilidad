@@ -1,0 +1,56 @@
+{
+  // Configuraciones de depuración portables: sin rutas fijas de una PC.
+  // El intérprete es el que cada desarrollador tenga seleccionado en VS Code
+  // (Python: Select Interpreter), normalmente el .venv del proyecto.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Django: runserver",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${command:python.interpreterPath}",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver", "--noreload"],
+      "django": true,
+      "justMyCode": true,
+      "cwd": "${workspaceFolder}",
+      "env": { "DJANGO_SETTINGS_MODULE": "config.settings.dev" }
+    },
+    {
+      "name": "Django: runserver (con código de Django)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${command:python.interpreterPath}",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["runserver", "--noreload"],
+      "django": true,
+      "justMyCode": false,
+      "cwd": "${workspaceFolder}",
+      "env": { "DJANGO_SETTINGS_MODULE": "config.settings.dev" }
+    },
+    {
+      "name": "Django: tests",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${command:python.interpreterPath}",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["test", "apps"],
+      "django": true,
+      "justMyCode": true,
+      "cwd": "${workspaceFolder}",
+      "env": { "DJANGO_SETTINGS_MODULE": "config.settings.dev" }
+    },
+    {
+      "name": "Django: crear_datos_demo",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "${command:python.interpreterPath}",
+      "program": "${workspaceFolder}/manage.py",
+      "args": ["crear_datos_demo"],
+      "django": true,
+      "justMyCode": true,
+      "cwd": "${workspaceFolder}",
+      "env": { "DJANGO_SETTINGS_MODULE": "config.settings.dev" }
+    }
+  ]
+}
