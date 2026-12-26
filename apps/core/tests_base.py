@@ -32,16 +32,17 @@ class ComprobanteTestMixin:
 
     def _lineas(self, monto="100.00"):
         return [
-            {"cuenta": self.caja, "debe": monto, "haber": 0},
-            {"cuenta": self.ventas, "debe": 0, "haber": monto},
+            {"cuenta": self.caja, "debe": monto, "haber": 0, "descripcion": "Cobro"},
+            {"cuenta": self.ventas, "debe": 0, "haber": monto, "descripcion": "Venta"},
         ]
 
-    def _borrador(self, **kw):
+    def _comprobante(self, **kw):
+        """Inserta un comprobante (ya contabilizado) con valores por defecto."""
         from apps.comprobantes.services import crear_comprobante
 
         datos = dict(
-            empresa=self.empresa, usuario=self.contador, tipo="DIARIO",
-            fecha=self.fecha, glosa="Venta de contado", detalles=self._lineas(),
+            empresa=self.empresa, usuario=self.contador,
+            fecha=self.fecha, descripcion="Venta de contado", detalles=self._lineas(),
         )
         datos.update(kw)
         return crear_comprobante(**datos)

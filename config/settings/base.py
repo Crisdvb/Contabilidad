@@ -29,10 +29,7 @@ DJANGO_APPS = [
     "django.contrib.postgres",  # ExclusionConstraint, DateRangeField, BtreeGistExtension
 ]
 
-THIRD_PARTY_APPS = [
-    "crispy_forms",
-    "crispy_bootstrap5",
-]
+THIRD_PARTY_APPS = []
 
 LOCAL_APPS = [
     "apps.core",
@@ -122,12 +119,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --------------------------------------------------------------------------
-# django-crispy-forms con Bootstrap 5
-# --------------------------------------------------------------------------
-CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
-CRISPY_TEMPLATE_PACK = "bootstrap5"
-
-# --------------------------------------------------------------------------
 # Contabilidad
 # --------------------------------------------------------------------------
 EMPRESA_SESSION_KEY = "empresa_activa_id"
+PERIODO_SESSION_KEY = "periodo_activo"  # id del período, o "todos"

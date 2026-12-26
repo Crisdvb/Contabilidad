@@ -9,3 +9,4 @@ staticfiles/
 .vscode/*
 !.vscode/launch.json
 *.log
+node_modules/

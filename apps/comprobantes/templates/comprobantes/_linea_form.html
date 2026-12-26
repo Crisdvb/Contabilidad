@@ -1,14 +1,47 @@
-<tr class="linea{% if f.DELETE.value %} d-none{% endif %}">
-  <td>
+{% with errores=f.errores_linea %}
+<tr class="linea{% if f.DELETE.value %} hidden{% endif %}{% if f.errors %} bg-rose-500/[0.06] dark:bg-rose-500/[0.08] border-l-4 border-l-rose-500{% endif %}">
+  <td class="p-1.5 align-top">
     {{ f.cuenta }}
-    {% for e in f.cuenta.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
-    {% for e in f.non_field_errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    <div data-cuenta-nombre class="text-[11px] font-medium text-indigo-600/80 dark:text-indigo-300/80 px-1 mt-0.5 truncate max-w-[210px]"></div>
+    {% if errores|length == 1 %}
+      {% for e in f.cuenta.errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}
+      {% for e in f.non_field_errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}
+    {% endif %}
   </td>
-  <td>{{ f.glosa }}</td>
-  <td>{{ f.debe }}{% for e in f.debe.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td>
-  <td>{{ f.haber }}{% for e in f.haber.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</td>
-  <td class="text-end">
-    <span class="d-none">{{ f.DELETE }}</span>
-    <button type="button" class="btn btn-sm btn-outline-danger quitar-linea" title="Quitar línea" aria-label="Quitar línea">&times;</button>
+  <td class="p-1.5 align-top">{{ f.fecha_de_referencia }}{% if errores|length == 1 %}{% for e in f.fecha_de_referencia.errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}{% endif %}</td>
+  <td class="p-1.5 align-top">{{ f.numero_referencia }}{% if errores|length == 1 %}{% for e in f.numero_referencia.errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}{% endif %}</td>
+  <td class="p-1.5 align-top">{{ f.consecutivo_auxiliar }}{% if errores|length == 1 %}{% for e in f.consecutivo_auxiliar.errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}{% endif %}</td>
+  <td class="p-1.5 align-top">{{ f.consecutivo_centro_de_costos }}{% if errores|length == 1 %}{% for e in f.consecutivo_centro_de_costos.errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}{% endif %}</td>
+  <td class="p-1.5 align-top">{{ f.descripcion }}{% if errores|length == 1 %}{% for e in f.descripcion.errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}{% endif %}</td>
+  <td class="p-1.5 align-top">{{ f.debe }}{% if errores|length == 1 %}{% for e in f.debe.errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}{% endif %}</td>
+  <td class="p-1.5 align-top">{{ f.haber }}{% if errores|length == 1 %}{% for e in f.haber.errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}{% endif %}</td>
+  <td class="p-1.5 text-center align-middle">{{ f.es_asiento_diferencia_cambiaria }}{% if errores|length == 1 %}{% for e in f.es_asiento_diferencia_cambiaria.errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}{% endif %}</td>
+  <td class="p-1.5 align-top">{{ f.tasa_de_cambio }}{% if errores|length == 1 %}{% for e in f.tasa_de_cambio.errors %}<p class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}{% endif %}</td>
+  <td class="p-1.5 text-center align-top">
+    <span class="hidden">{{ f.DELETE }}</span>
+    <button type="button" class="quitar-linea p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10" title="Quitar asiento" aria-label="Quitar asiento">
+      <i data-lucide="trash-2" class="w-4 h-4"></i>
+    </button>
   </td>
 </tr>
+{% if errores|length >= 2 %}
+<tr class="linea-errores{% if f.DELETE.value %} hidden{% endif %} bg-rose-500/[0.06] dark:bg-rose-500/[0.08] border-l-4 border-l-rose-500 border-b border-rose-500/20">
+  <td colspan="11" class="px-3 pb-3 pt-0.5">
+    <div class="rounded-xl bg-rose-500/10 border border-rose-500/25 px-3 py-2 text-xs text-rose-700 dark:text-rose-300">
+      <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider mb-1">
+        <i data-lucide="alert-triangle" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>{{ errores|length }} validaciones pendientes en esta línea</span>
+      </div>
+      <ul class="space-y-1 text-[11px]">
+        {% for item in errores %}
+        <li class="flex items-start gap-2">
+          <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+          <span><span class="font-semibold">{{ item.etiqueta }}:</span> {{ item.mensaje }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </td>
+</tr>
+{% endif %}
+{% endwith %}

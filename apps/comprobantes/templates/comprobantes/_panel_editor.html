@@ -1,0 +1,62 @@
+{% load ui %}
+<form method="post" novalidate id="form-comprobante" class="p-4 lg:p-6 space-y-4">
+  {% csrf_token %}
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-[#273248]">
+    <div class="flex items-center gap-2.5">
+      <a href="{% url 'comprobantes:lista' %}" title="Volver" aria-label="Volver"
+         class="p-2 rounded-lg border border-slate-200 dark:border-[#273248] bg-white dark:bg-[#0f131c] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#151b27]">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      </a>
+      <div>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ titulo }}</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">{{ empresa_activa.razon_social }}</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'comprobantes:lista' %}"
+         class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#273248] bg-white dark:bg-[#0f131c] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#151b27]">Cancelar</a>
+      <button type="submit" id="btnInsertar" disabled
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors">
+        <i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Insertar</span>
+      </button>
+    </div>
+  </div>
+
+  {% if form.non_field_errors %}
+  <div class="rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs px-3 py-2">
+    {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  {% if formset.non_form_errors %}
+  <div class="rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs px-3 py-2">
+    {% for e in formset.non_form_errors %}<div>{{ e }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="rounded-2xl bg-white dark:bg-[#0f131c] border border-slate-200 dark:border-[#273248] p-4">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div>{% include "partials/_form_field.html" with field=form.fecha %}</div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1" for="{{ form.prefijo.id_for_label }}">Número <span class="text-rose-500">*</span></label>
+        <div class="flex items-center gap-2">
+          <div class="w-16">{{ form.prefijo }}</div>
+          <span class="text-slate-400">-</span>
+          <input type="text" value="Automático" disabled aria-label="Correlativo"
+                 class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#0f131c] border border-slate-200 dark:border-[#273248] text-xs tabular-nums-mono text-slate-400">
+        </div>
+        {% for e in form.prefijo.errors %}<p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ e }}</p>{% endfor %}
+      </div>
+      <div class="text-xs space-y-1 pt-5">
+        <div><span class="text-slate-400">Contabilizado:</span> <span class="font-semibold text-slate-700 dark:text-slate-200">Sí, al insertar</span></div>
+        <div><span class="text-slate-400">Generado por:</span> <span class="font-semibold text-slate-700 dark:text-slate-200">{{ user.get_username }}</span></div>
+      </div>
+    </div>
+    {% include "partials/_form_field.html" with field=form.descripcion %}
+  </div>
+
+  {% include "comprobantes/_editor_partidas.html" %}
+</form>
+
+<template id="plantilla-linea">
+  {% include "comprobantes/_linea_form.html" with f=formset.empty_form %}
+</template>

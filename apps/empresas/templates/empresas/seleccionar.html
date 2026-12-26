@@ -1,18 +1,20 @@
 {% extends "base.html" %}
 {% block title %}Seleccionar empresa{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Seleccionar empresa</h1>
-{% if empresas %}
-<div class="list-group">
-  {% for e in empresas %}
-  <form method="post" action="{% url 'empresas:activar' e.pk %}" class="list-group-item d-flex justify-content-between align-items-center">
-    {% csrf_token %}
-    <span><strong>{{ e.razon_social }}</strong> <small class="text-muted">{{ e.rif }}</small></span>
-    <button type="submit" class="btn btn-sm btn-primary">Usar esta empresa</button>
-  </form>
-  {% endfor %}
+<div class="max-w-2xl mx-auto space-y-4">
+  <h1 class="text-base font-bold text-slate-900 dark:text-white pb-3 border-b border-slate-200 dark:border-[#273248]">Seleccionar empresa</h1>
+  {% if empresas %}
+  <div class="rounded-2xl bg-white dark:bg-[#0f131c] border border-slate-200 dark:border-[#273248] divide-y divide-slate-200 dark:divide-[#273248] overflow-hidden">
+    {% for e in empresas %}
+    <form method="post" action="{% url 'empresas:activar' e.pk %}" class="flex items-center justify-between gap-3 px-5 py-3">
+      {% csrf_token %}
+      <span class="text-sm"><strong class="text-slate-900 dark:text-white">{{ e.razon_social }}</strong> <span class="tabular-nums-mono text-xs text-slate-500 dark:text-slate-400">{{ e.rif }}</span></span>
+      <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Usar esta empresa</button>
+    </form>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs px-3 py-2">No tiene empresas asignadas. Contacte al administrador.</div>
+  {% endif %}
 </div>
-{% else %}
-<div class="alert alert-warning">No tiene empresas asignadas. Contacte al administrador.</div>
-{% endif %}
 {% endblock %}

@@ -13,6 +13,9 @@ class EmpresaActivaMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+
+        valor = request
+
         request.empresa = None
         request.rol = None
 

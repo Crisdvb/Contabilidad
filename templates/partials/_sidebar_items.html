@@ -1,0 +1,35 @@
+{# Elementos del menú. Para añadir una opción al grupo Comprobantes, agregue otro <a> dentro de #submenu-comprobantes. #}
+{% with url_name=request.resolver_match.url_name %}
+<div class="shrink-0">
+  <button type="button" data-parent="comprobantes" aria-expanded="false" aria-controls="submenu-comprobantes"
+          class="rail-item-trigger nav-parent-btn relative h-10 lg:h-9 w-10 lg:w-full rounded-xl flex items-center justify-center lg:justify-between gap-2 px-0 lg:px-2.5 text-[13px] font-medium transition-colors {% if seccion_activa == 'comprobantes' %}bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold{% else %}text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1c2434] hover:text-slate-900 dark:hover:text-white{% endif %}">
+    <span class="flex items-center gap-2.5 min-w-0">
+      <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+      <span class="sidebar-expandable hidden truncate">Comprobantes</span>
+    </span>
+    <i data-lucide="chevron-down" data-chevron class="sidebar-expandable hidden w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-150"></i>
+    <span class="rail-tooltip">Comprobantes</span>
+  </button>
+  <div id="submenu-comprobantes" data-open-default="{% if seccion_activa == 'comprobantes' %}1{% endif %}" class="hidden mt-1 ml-5 pl-3 border-l border-slate-200 dark:border-[#273248] space-y-0.5">
+    <a href="{{ url_comprobantes }}" {% if seccion_activa == 'comprobantes' %}aria-current="page"{% endif %}
+       class="sub-route-btn w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-medium flex items-center gap-2 transition-colors {% if seccion_activa == 'comprobantes' %}bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold{% else %}text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1c2434] hover:text-slate-900 dark:hover:text-white{% endif %}">
+      <span class="w-1.5 h-1.5 rounded-full bg-current opacity-60 shrink-0"></span>
+      <span class="truncate">Listado de Comprobantes</span>
+    </a>
+  </div>
+</div>
+
+<a href="{% url 'cuentas:lista' %}" {% if seccion_activa == 'cuentas' %}aria-current="page"{% endif %}
+   class="rail-item-trigger nav-direct-btn relative h-10 lg:h-9 w-10 lg:w-full rounded-xl flex items-center justify-center lg:justify-start gap-2.5 px-0 lg:px-2.5 text-[13px] font-medium transition-colors shrink-0 {% if seccion_activa == 'cuentas' %}bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold{% else %}text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1c2434] hover:text-slate-900 dark:hover:text-white{% endif %}">
+  <i data-lucide="list-tree" class="w-4 h-4 shrink-0"></i>
+  <span class="sidebar-expandable hidden truncate">Cuentas</span>
+  <span class="rail-tooltip">Cuentas</span>
+</a>
+
+<a href="{% url 'empresas:periodos' %}" {% if url_name == 'periodos' %}aria-current="page"{% endif %}
+   class="rail-item-trigger nav-direct-btn relative h-10 lg:h-9 w-10 lg:w-full rounded-xl flex items-center justify-center lg:justify-start gap-2.5 px-0 lg:px-2.5 text-[13px] font-medium transition-colors shrink-0 {% if url_name == 'periodos' %}bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold{% else %}text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1c2434] hover:text-slate-900 dark:hover:text-white{% endif %}">
+  <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+  <span class="sidebar-expandable hidden truncate">Períodos</span>
+  <span class="rail-tooltip">Períodos</span>
+</a>
+{% endwith %}

@@ -1,32 +1,24 @@
 """Consultas de solo lectura de comprobantes."""
 
-from django.db.models import Q, Sum
+from django.db.models import Q
 
 from .models import Comprobante
 
 
 def comprobantes_de_empresa(empresa):
-    """Comprobantes de la empresa con totales de debe/haber calculados en BD."""
+    """Comprobantes de la empresa (los totales están guardados en la cabecera)."""
     return (
         Comprobante.objects.de_empresa(empresa)
         .select_related("periodo")
-        .annotate(total_debe=Sum("detalles__debe"), total_haber=Sum("detalles__haber"))
         .order_by("-fecha", "-id")
     )
 
 
-def filtrar_comprobantes(qs, *, q=None, tipo=None, estado=None, desde=None, hasta=None):
+def filtrar_comprobantes(qs, *, q=None, estado=None, periodo=None):
+    if periodo is not None:
+        qs = qs.filter(periodo=periodo)
     if q:
-        filtro = Q(glosa__icontains=q)
-        if q.isdigit():
-            filtro |= Q(numero=int(q))
-        qs = qs.filter(filtro)
-    if tipo:
-        qs = qs.filter(tipo=tipo)
+        qs = qs.filter(Q(descripcion__icontains=q) | Q(numero__icontains=q.replace(" ", "").replace("-", "")))
     if estado:
         qs = qs.filter(estado=estado)
-    if desde:
-        qs = qs.filter(fecha__gte=desde)
-    if hasta:
-        qs = qs.filter(fecha__lte=hasta)
     return qs

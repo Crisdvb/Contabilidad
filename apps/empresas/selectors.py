@@ -37,6 +37,24 @@ def rol_en_empresa(usuario, empresa):
     )
 
 
+def periodo_activo(empresa, valor, hoy=None):
+    """Período elegido en el selector. ``valor`` viene de la sesión.
+
+    - ``None`` (sin elección): el período que contiene la fecha de hoy, si existe.
+    - ``"todos"``: sin filtro (devuelve ``None``).
+    - un id: ese período, solo si pertenece a la empresa.
+    """
+    from datetime import date
+
+    if empresa is None or valor == "todos":
+        return None
+    qs = Periodo.objects.de_empresa(empresa)
+    if valor is None:
+        hoy = hoy or date.today()
+        return qs.filter(fecha_inicio__lte=hoy, fecha_fin__gte=hoy).first()
+    return qs.filter(pk=valor).first()
+
+
 def periodos_de_empresa(empresa, anio=None):
     qs = Periodo.objects.de_empresa(empresa)
     if anio is not None:

@@ -1,49 +1,61 @@
 {% extends "base.html" %}
 {% block title %}Plan de cuentas · {{ empresa_activa.razon_social }}{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Plan de cuentas</h1>
-  {% if puede_escribir %}<a href="{% url 'cuentas:crear' %}" class="btn btn-primary">Nueva cuenta</a>{% endif %}
-</div>
-
-<form method="get" class="card card-body mb-3">
-  <div class="row g-2 align-items-end">
-    <div class="col-md-4">{{ filtro.q.label_tag }}{{ filtro.q }}</div>
-    <div class="col-md-2">{{ filtro.tipo.label_tag }}{{ filtro.tipo }}</div>
-    <div class="col-md-2">{{ filtro.estado.label_tag }}{{ filtro.estado }}</div>
-    <div class="col-md-2">{{ filtro.imputable.label_tag }}{{ filtro.imputable }}</div>
-    <div class="col-md-2 d-flex gap-2">
-      <button type="submit" class="btn btn-secondary">Filtrar</button>
-      <a href="{% url 'cuentas:lista' %}" class="btn btn-outline-secondary">Limpiar</a>
+<div class="max-w-6xl mx-auto space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 dark:border-[#273248]">
+    <div>
+      <h1 class="text-base font-bold text-slate-900 dark:text-white">Plan de cuentas</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400">Catálogo contable de {{ empresa_activa.razon_social }}</p>
     </div>
+    {% if puede_escribir %}
+    <a href="{% url 'cuentas:crear' %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">
+      <i data-lucide="plus" class="w-4 h-4"></i><span>Nueva cuenta</span>
+    </a>
+    {% endif %}
   </div>
-</form>
 
-<div class="card">
-  <div class="table-responsive">
-    <table class="table table-sm table-hover mb-0 align-middle">
-      <thead class="table-light">
-        <tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Naturaleza</th><th class="text-center">Imputable</th><th class="text-center">Activa</th><th></th></tr>
-      </thead>
-      <tbody>
-        {% for c in cuentas %}
-        <tr class="{% if not c.acepta_movimientos %}fw-semibold{% endif %}{% if not c.activa %} text-muted{% endif %}">
-          <td class="font-monospace"><a href="{% url 'cuentas:detalle' c.pk %}">{{ c.codigo }}</a></td>
-          <td style="padding-left: {{ c.nivel }}rem">{{ c.nombre }}</td>
-          <td>{{ c.get_tipo_display }}</td>
-          <td>{{ c.get_naturaleza_display }}</td>
-          <td class="text-center">{% if c.acepta_movimientos %}<span class="badge text-bg-primary">Sí</span>{% endif %}</td>
-          <td class="text-center">{% if c.activa %}<span class="badge text-bg-success">Sí</span>{% else %}<span class="badge text-bg-secondary">No</span>{% endif %}</td>
-          <td class="text-end">{% if puede_escribir %}<a href="{% url 'cuentas:editar' c.pk %}" class="btn btn-sm btn-outline-primary">Editar</a>{% endif %}</td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="7" class="text-center text-muted py-3">
-          No hay cuentas que coincidan. Para cargar el plan base use <code>python manage.py cargar_plan_cuentas_ve --rif {{ empresa_activa.rif }}</code>.
-        </td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <form method="get" class="rounded-2xl bg-white dark:bg-[#0f131c] border border-slate-200 dark:border-[#273248] p-4">
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+      <div class="md:col-span-2"><label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1" for="{{ filtro.q.id_for_label }}">{{ filtro.q.label }}</label>{{ filtro.q }}</div>
+      <div><label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1" for="{{ filtro.tipo.id_for_label }}">{{ filtro.tipo.label }}</label>{{ filtro.tipo }}</div>
+      <div><label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1" for="{{ filtro.estado.id_for_label }}">{{ filtro.estado.label }}</label>{{ filtro.estado }}</div>
+      <div><label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1" for="{{ filtro.imputable.id_for_label }}">{{ filtro.imputable.label }}</label>{{ filtro.imputable }}</div>
+    </div>
+    <div class="flex gap-2 mt-3">
+      <button type="submit" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Filtrar</button>
+      <a href="{% url 'cuentas:lista' %}" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-[#273248] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#151b27]">Limpiar</a>
+    </div>
+  </form>
+
+  <div class="rounded-2xl bg-white dark:bg-[#0f131c] border border-slate-200 dark:border-[#273248] overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="bg-slate-50 dark:bg-[#151b27] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#273248]">
+            <th class="py-2.5 px-4">Código</th><th class="py-2.5 px-4">Nombre</th><th class="py-2.5 px-4">Tipo</th><th class="py-2.5 px-4">Naturaleza</th>
+            <th class="py-2.5 px-4 text-center">Imputable</th><th class="py-2.5 px-4 text-center">Activa</th><th class="py-2.5 px-4"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 dark:divide-[#273248]">
+          {% for c in cuentas %}
+          <tr class="hover:bg-slate-50/70 dark:hover:bg-[#151b27]/60 {% if not c.activa %}opacity-60{% endif %}">
+            <td class="py-2.5 px-4 tabular-nums-mono font-semibold whitespace-nowrap"><a class="text-indigo-600 dark:text-indigo-400 hover:underline" href="{% url 'cuentas:detalle' c.pk %}">{{ c.codigo }}</a></td>
+            <td class="py-2.5 px-4 {% if not c.acepta_movimientos %}font-semibold{% endif %} text-slate-900 dark:text-white" style="padding-left: calc(1rem + {{ c.nivel }}rem)">{{ c.nombre }}</td>
+            <td class="py-2.5 px-4 text-slate-600 dark:text-slate-300">{{ c.get_tipo_display }}</td>
+            <td class="py-2.5 px-4 text-slate-600 dark:text-slate-300">{{ c.get_naturaleza_display }}</td>
+            <td class="py-2.5 px-4 text-center">{% if c.acepta_movimientos %}<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Sí</span>{% endif %}</td>
+            <td class="py-2.5 px-4 text-center">{% if c.activa %}<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Sí</span>{% else %}<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/15 text-slate-600 dark:text-slate-300">No</span>{% endif %}</td>
+            <td class="py-2.5 px-4 text-right">{% if puede_escribir %}<a href="{% url 'cuentas:editar' c.pk %}" class="px-2.5 py-1 rounded-lg border border-indigo-500/40 text-indigo-600 dark:text-indigo-400 font-semibold hover:bg-indigo-500/10">Editar</a>{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="py-8 px-4 text-center text-slate-400">
+            No hay cuentas que coincidan. Para cargar el plan base use <code class="text-indigo-600 dark:text-indigo-400">python manage.py cargar_plan_cuentas_ve --rif {{ empresa_activa.rif }}</code>.
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/_pagination.html" %}
   </div>
 </div>
-{% include "partials/_pagination.html" %}
 {% endblock %}

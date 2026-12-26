@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Comprobantes · {{ empresa_activa.razon_social }}{% endblock %}
+{% block shell %}
+<main class="flex-1 flex flex-col lg:flex-row min-h-0 lg:overflow-hidden">
+
+  {# PANEL IZQUIERDO (38%): lista densa de comprobantes #}
+  <section class="w-full lg:w-[30%] lg:min-w-[270px] lg:max-w-[360px] lg:h-full bg-white dark:bg-[#0f131c] border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-[#273248] flex flex-col max-h-[380px] lg:max-h-none no-print">
+    <div class="p-3 border-b border-slate-200 dark:border-[#273248] space-y-2 shrink-0">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm font-bold text-slate-900 dark:text-white">Comprobantes</h1>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-[#151b27] text-slate-600 dark:text-slate-300 tabular-nums-mono">{{ total_lista }}</span>
+        </div>
+        <span class="text-xs text-slate-500 dark:text-slate-400 tabular-nums-mono">{{ empresa_activa.moneda_funcional }} (Bs.)</span>
+      </div>
+
+      <form method="get" class="relative">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        {% if estado_filtro %}<input type="hidden" name="estado" value="{{ estado_filtro }}">{% endif %}
+        <input type="text" name="q" value="{{ filtro.q.value|default:'' }}" autocomplete="off"
+               placeholder="Filtrar por número o descripción..."
+               class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#151b27] border border-slate-200 dark:border-[#273248] text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500">
+      </form>
+
+      <div class="flex flex-wrap gap-1">
+        {% for p in pills %}
+        <a href="?{{ p.query }}"
+           class="px-2.5 py-1 rounded-lg text-xs transition-colors {% if p.activo %}font-semibold bg-indigo-600 text-white{% else %}font-medium bg-slate-100 dark:bg-[#151b27] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1c2434]{% endif %}">{{ p.texto }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto divide-y divide-slate-200 dark:divide-[#273248]">
+      {% for c in comprobantes %}
+      <a href="{% url 'comprobantes:detalle' c.pk %}{% if querystring %}?{{ querystring }}{% endif %}"
+         {% if c.pk == seleccionado_id %}aria-current="true"{% endif %}
+         class="block w-full text-left px-4 py-3 border-l-4 transition-colors {% if c.pk == seleccionado_id %}bg-indigo-500/10 border-l-indigo-600 dark:border-l-indigo-400{% else %}border-l-transparent hover:bg-slate-50 dark:hover:bg-[#151b27]{% endif %}">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-2">
+            <span class="tabular-nums-mono text-xs font-bold {% if c.pk == seleccionado_id %}text-indigo-600 dark:text-indigo-400{% else %}text-slate-900 dark:text-white{% endif %}">{{ c.numero_formateado }}</span>
+          </div>
+          <span class="tabular-nums-mono text-[11px] text-slate-400">{{ c.fecha|date:"d/m/Y" }}</span>
+        </div>
+        <div class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate mb-2">{{ c.descripcion|default:"" }}</div>
+        <div class="flex items-center justify-between gap-2">
+          {% include "partials/_estado_badge.html" with estado=c.estado texto=c.get_estado_display %}
+          <span class="tabular-nums-mono text-xs font-semibold text-slate-900 dark:text-white">Bs. {{ c.total_debe|default:0|ves }}</span>
+        </div>
+      </a>
+      {% empty %}
+      <div class="p-8 text-center text-xs text-slate-400">No hay comprobantes que coincidan con la búsqueda.</div>
+      {% endfor %}
+    </div>
+    {% include "partials/_pagination.html" %}
+  </section>
+
+  {# PANEL DERECHO (62%): inspector, editor o confirmaciones #}
+  <section class="w-full lg:flex-1 lg:h-full lg:overflow-y-auto bg-slate-100 dark:bg-[#090b10] min-h-0 min-w-0">
+    {% include panel %}
+  </section>
+</main>
+{% endblock %}
+{% block extra_js %}
+{% load static %}
+{% if panel == "comprobantes/_panel_editor.html" %}<script src="{% static 'js/comprobante_form.js' %}"></script>{% endif %}
+{% endblock %}

@@ -1,6 +1,11 @@
-{% for message in messages %}
-<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
-  {{ message }}
-  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+{# Avisos de Django como toasts; app.js los descarta solos tras unos segundos. #}
+<div id="toastStack" class="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 max-w-sm" role="status" aria-live="polite">
+  {% for message in messages %}
+  <div data-toast class="flex items-start gap-2 px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg transition-opacity duration-200 {% if message.tags == 'success' %}bg-emerald-600 text-white{% elif message.tags == 'error' %}bg-rose-600 text-white{% elif message.tags == 'warning' %}bg-amber-500 text-slate-950{% else %}bg-slate-900 dark:bg-slate-800 text-white border border-slate-700{% endif %}">
+    <span class="flex-1">{{ message }}</span>
+    <button type="button" data-toast-close class="opacity-70 hover:opacity-100" aria-label="Cerrar">
+      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+    </button>
+  </div>
+  {% endfor %}
 </div>
-{% endfor %}

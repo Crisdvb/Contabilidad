@@ -82,6 +82,7 @@ def cerrar_periodo(periodo: Periodo, usuario) -> Periodo:
 
     from apps.comprobantes.models import Comprobante
 
+    # Los comprobantes migrados desde SQL Server pueden venir en borrador (estado B).
     if Comprobante.objects.filter(
         periodo=periodo, estado=Comprobante.Estado.BORRADOR
     ).exists():

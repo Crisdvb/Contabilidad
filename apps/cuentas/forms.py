@@ -1,7 +1,7 @@
-from django import forms
+﻿from django import forms
 from django.core.validators import RegexValidator
 
-from apps.core.forms import BootstrapFormMixin
+from apps.core.forms import EstiloFormMixin
 
 from .models import Cuenta
 from .selectors import cuentas_padre_posibles
@@ -13,7 +13,7 @@ codigo_validator = RegexValidator(
 )
 
 
-class CuentaForm(BootstrapFormMixin, forms.Form):
+class CuentaForm(EstiloFormMixin, forms.Form):
     """Alta y edición de una cuenta. La persistencia se delega en ``services.py``."""
 
     codigo = forms.CharField(label="Código", max_length=20, validators=[codigo_validator])
@@ -64,7 +64,7 @@ class CuentaForm(BootstrapFormMixin, forms.Form):
         if cuenta is not None:
             # El tipo se hereda del padre y no se modifica a mano.
             self.fields["tipo"].disabled = True
-        self.aplicar_bootstrap()
+        self.aplicar_estilos()
 
     def clean_codigo(self):
         codigo = self.cleaned_data["codigo"].strip()
@@ -111,7 +111,7 @@ class CuentaForm(BootstrapFormMixin, forms.Form):
         return actualizar_cuenta(self.cuenta, **cambios)
 
 
-class FiltroCuentaForm(BootstrapFormMixin, forms.Form):
+class FiltroCuentaForm(EstiloFormMixin, forms.Form):
     q = forms.CharField(label="Buscar", required=False)
     tipo = forms.ChoiceField(
         label="Tipo", required=False, choices=[("", "Todos")] + Cuenta.Tipo.choices
@@ -129,5 +129,5 @@ class FiltroCuentaForm(BootstrapFormMixin, forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.aplicar_bootstrap()
+        self.aplicar_estilos()
         self.fields["q"].widget.attrs["placeholder"] = "Código o nombre"

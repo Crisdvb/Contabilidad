@@ -1,14 +1,14 @@
 {# Requiere page_obj; usa `querystring` (sin page) para conservar los filtros. #}
 {% if is_paginated %}
-<nav class="mt-3" aria-label="Paginación">
-  <ul class="pagination pagination-sm mb-0">
+<nav class="flex items-center justify-between gap-2 px-4 py-2.5 border-t border-slate-200 dark:border-[#273248] text-xs" aria-label="Paginación">
+  <span class="text-slate-500 dark:text-slate-400 tabular-nums-mono">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+  <div class="flex gap-1.5">
     {% if page_obj.has_previous %}
-    <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a></li>
+    <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#273248] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#151b27]">Anterior</a>
     {% endif %}
-    <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
     {% if page_obj.has_next %}
-    <li class="page-item"><a class="page-link" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Siguiente</a></li>
+    <a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-[#273248] text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#151b27]">Siguiente</a>
     {% endif %}
-  </ul>
+  </div>
 </nav>
 {% endif %}

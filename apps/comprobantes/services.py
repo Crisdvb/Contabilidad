@@ -1,14 +1,15 @@
 """Lógica contable de comprobantes.
 
-Flujo: ``crear_comprobante`` (borrador) -> ``contabilizar`` -> ``anular``.
-Un comprobante contabilizado o anulado es inmutable. Nada se borra.
+Flujo: ``crear_comprobante`` inserta el comprobante ya contabilizado (estado ``C``)
+y ``anular`` lo pasa a ``A``. No hay borradores ni edición: un comprobante
+insertado es inmutable y nada se borra.
 """
 
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Max, Sum
 from django.utils import timezone
 
 from apps.core.exceptions import (
@@ -18,14 +19,22 @@ from apps.core.exceptions import (
     PermisoDenegado,
 )
 from apps.cuentas.services import validar_cuenta_imputable
-from apps.empresas.models import UsuarioEmpresa
+from apps.empresas.models import Periodo, UsuarioEmpresa
 from apps.empresas.selectors import rol_en_empresa
 from apps.empresas.services import obtener_periodo_abierto
 
-from .models import Comprobante, Correlativo, DetalleComprobante
+from .models import Comprobante, DetalleComprobante
 
-CENTAVOS = Decimal("0.01")
+DECIMALES = Decimal("0.00001")  # decimal(30,5), como en SQL Server
 ROLES_ESCRITURA = {UsuarioEmpresa.Rol.ADMIN, UsuarioEmpresa.Rol.CONTADOR}
+PREFIJO_POR_DEFECTO = "01"
+CAMPOS_OPCIONALES_LINEA = (
+    "fecha_de_referencia",
+    "numero_referencia",
+    "consecutivo_centro_de_costos",
+    "consecutivo_auxiliar",
+    "es_asiento_diferencia_cambiaria",
+)
 
 
 def _validar_permiso_escritura(usuario, empresa):
@@ -42,9 +51,9 @@ def _a_decimal(valor, campo):
         raise ComprobanteInvalido(f"Monto inválido en {campo}: {valor!r}.")
     if not monto.is_finite():
         raise ComprobanteInvalido(f"Monto inválido en {campo}: {valor!r}.")
-    if monto != monto.quantize(CENTAVOS):
-        raise ComprobanteInvalido(f"El {campo} admite como máximo 2 decimales.")
-    return monto.quantize(CENTAVOS)
+    if monto != monto.quantize(DECIMALES):
+        raise ComprobanteInvalido(f"El {campo} admite como máximo 5 decimales.")
+    return monto.quantize(DECIMALES)
 
 
 def _normalizar_detalles(empresa, detalles):
@@ -63,20 +72,27 @@ def _normalizar_detalles(empresa, detalles):
             raise ComprobanteInvalido(
                 f"Línea {i}: debe indicar un monto en el debe o en el haber, pero no en ambos."
             )
-        normalizados.append(
-            {"cuenta": cuenta, "debe": debe, "haber": haber, "glosa": linea.get("glosa", "")}
-        )
+        descripcion = (linea.get("descripcion") or "")[:160]
+        datos = {"cuenta": cuenta, "debe": debe, "haber": haber, "descripcion": descripcion}
+        for campo in CAMPOS_OPCIONALES_LINEA:
+            if linea.get(campo) not in (None, ""):
+                datos[campo] = linea[campo]
+        if linea.get("tasa_de_cambio") not in (None, ""):
+            datos["tasa_de_cambio"] = _a_decimal(linea["tasa_de_cambio"], f"tasa (línea {i})")
+        normalizados.append(datos)
     return normalizados
 
 
 def totales(detalles):
-    """Suma de debe y haber de una lista de dicts o de objetos con esos atributos."""
+    """Suma de debe y haber de una lista de dicts (``debe``/``haber``) o de detalles."""
 
     def valor(d, campo):
-        return d[campo] if isinstance(d, dict) else getattr(d, campo)
+        if isinstance(d, dict):
+            return d[campo]
+        return getattr(d, "monto_" + campo)
 
-    total_debe = sum((valor(d, "debe") for d in detalles), Decimal("0.00"))
-    total_haber = sum((valor(d, "haber") for d in detalles), Decimal("0.00"))
+    total_debe = sum((valor(d, "debe") or Decimal(0) for d in detalles), Decimal(0))
+    total_haber = sum((valor(d, "haber") or Decimal(0) for d in detalles), Decimal(0))
     return total_debe, total_haber
 
 
@@ -87,147 +103,122 @@ def validar_cuadratura(detalles):
     total_debe, total_haber = totales(detalles)
     if total_debe != total_haber:
         raise ComprobanteNoCuadrado(
-            f"El comprobante no cuadra: debe {total_debe} ≠ haber {total_haber}."
+            f"El comprobante no cuadra: debe {total_debe:.2f} ≠ haber {total_haber:.2f}."
         )
     if total_debe <= 0:
         raise ComprobanteInvalido("El comprobante no puede tener importe cero.")
 
 
-def _validar_editable(comprobante):
-    if comprobante.estado != Comprobante.Estado.BORRADOR:
-        raise ComprobanteInmutable(
-            f"El comprobante está {comprobante.get_estado_display().lower()} y no puede modificarse."
-        )
+def _siguiente_consecutivo(periodo) -> int:
+    """Siguiente ``Consecutivo`` de la empresa y el período.
+
+    Se bloquea la fila del período para que dos inserciones simultáneas no
+    obtengan el mismo número.
+    """
+    Periodo.objects.select_for_update().get(pk=periodo.pk)
+    ultimo = Comprobante.objects.filter(
+        empresa_id=periodo.empresa_id, periodo=periodo
+    ).aggregate(m=Max("consecutivo"))["m"]
+    return (ultimo or 0) + 1
+
+
+def _crear_detalle(empresa, periodo, comprobante, fecha, n, linea):
+    extras = {
+        k: v for k, v in linea.items() if k in CAMPOS_OPCIONALES_LINEA or k == "tasa_de_cambio"
+    }
+    return DetalleComprobante(
+        empresa=empresa,
+        periodo=periodo,
+        comprobante=comprobante,
+        consecutivo_comprobante=comprobante.consecutivo,
+        consecutivo=n,
+        fecha_comprobante=fecha,
+        cuenta=linea["cuenta"],
+        monto_debe=linea["debe"],
+        monto_haber=linea["haber"],
+        descripcion=linea["descripcion"],
+        contabilizado="S",
+        **extras,
+    )
 
 
 @transaction.atomic
-def crear_comprobante(*, empresa, usuario, tipo, fecha: date, glosa, detalles) -> Comprobante:
-    """Crea un comprobante en BORRADOR. La fecha debe caer en un período abierto.
+def crear_comprobante(
+    *, empresa, usuario, fecha: date, descripcion, detalles,
+    prefijo=PREFIJO_POR_DEFECTO, no_documento_origen=None,
+) -> Comprobante:
+    """Inserta un comprobante contabilizado con sus líneas.
 
-    ``detalles``: iterable de dicts ``{"cuenta", "debe", "haber", "glosa"}``.
-    La cuadratura se exige al contabilizar, no al guardar el borrador.
+    La fecha debe caer en un período abierto y el asiento debe cuadrar. Si algo
+    falla no se guarda nada. ``detalles``: dicts con ``cuenta``, ``debe``,
+    ``haber`` y, opcionalmente, ``descripcion``, ``fecha_de_referencia``,
+    ``numero_referencia``, ``consecutivo_centro_de_costos``,
+    ``consecutivo_auxiliar``, ``es_asiento_diferencia_cambiaria`` y ``tasa_de_cambio``.
     """
     _validar_permiso_escritura(usuario, empresa)
-    if tipo not in Comprobante.Tipo.values:
-        raise ComprobanteInvalido(f"Tipo de comprobante inválido: {tipo}.")
-    glosa = (glosa or "").strip()
-    if not glosa:
-        raise ComprobanteInvalido("La glosa es obligatoria.")
+    descripcion = (descripcion or "").strip()
+    if not descripcion:
+        raise ComprobanteInvalido("La descripción es obligatoria.")
+    if len(descripcion) > 160:
+        raise ComprobanteInvalido("La descripción admite como máximo 160 caracteres.")
+    prefijo = str(prefijo or "").strip()
+    if len(prefijo) != 2 or not prefijo.isdigit():
+        raise ComprobanteInvalido("El prefijo del número debe tener 2 dígitos.")
 
     periodo = obtener_periodo_abierto(empresa, fecha)
     lineas = _normalizar_detalles(empresa, detalles)
+    validar_cuadratura(lineas)
+    total_debe, total_haber = totales(lineas)
+
+    consecutivo = _siguiente_consecutivo(periodo)
+    if consecutivo > 999999:
+        raise ComprobanteInvalido("Se agotó el correlativo del período (999999).")
 
     comprobante = Comprobante.objects.create(
         empresa=empresa,
         periodo=periodo,
-        tipo=tipo,
-        anio=periodo.anio,
+        consecutivo=consecutivo,
+        numero=f"{prefijo}{consecutivo:06d}",
+        estado=Comprobante.Estado.CONTABILIZADO,
         fecha=fecha,
-        glosa=glosa,
-        creado_por=usuario,
+        descripcion=descripcion,
+        total_debe=total_debe,
+        total_haber=total_haber,
+        generado_por=usuario.pk,
+        no_documento_origen=no_documento_origen,
+        nombre_operador=usuario.get_username()[:20],
+        fecha_ultima_modificacion=timezone.now(),
     )
     DetalleComprobante.objects.bulk_create(
-        [DetalleComprobante(comprobante=comprobante, **linea) for linea in lineas]
+        [
+            _crear_detalle(empresa, periodo, comprobante, fecha, n, linea)
+            for n, linea in enumerate(lineas, start=1)
+        ]
     )
     return comprobante
 
 
-
 @transaction.atomic
-def actualizar_borrador(
-    comprobante: Comprobante, *, usuario, fecha: date, glosa, detalles, tipo=None
-) -> Comprobante:
-    """Reemplaza cabecera y líneas de un borrador (``tipo`` es opcional)."""
-    comprobante = Comprobante.objects.select_for_update().get(pk=comprobante.pk)
-    _validar_permiso_escritura(usuario, comprobante.empresa)
-    _validar_editable(comprobante)
-    if tipo is not None:
-        if tipo not in Comprobante.Tipo.values:
-            raise ComprobanteInvalido(f"Tipo de comprobante inválido: {tipo}.")
-        comprobante.tipo = tipo
-    glosa = (glosa or "").strip()
-    if not glosa:
-        raise ComprobanteInvalido("La glosa es obligatoria.")
-
-    periodo = obtener_periodo_abierto(comprobante.empresa, fecha)
-    lineas = _normalizar_detalles(comprobante.empresa, detalles)
-
-    comprobante.periodo = periodo
-    comprobante.anio = periodo.anio
-    comprobante.fecha = fecha
-    comprobante.glosa = glosa
-    comprobante.save()
-    comprobante.detalles.all().delete()
-    DetalleComprobante.objects.bulk_create(
-        [DetalleComprobante(comprobante=comprobante, **linea) for linea in lineas]
-    )
-    return comprobante
-
-
-def _siguiente_numero(empresa, tipo, anio) -> int:
-    """Siguiente correlativo, bloqueando la fila para evitar duplicados concurrentes."""
-    Correlativo.objects.get_or_create(empresa=empresa, tipo=tipo, anio=anio)
-    correlativo = Correlativo.objects.select_for_update().get(
-        empresa=empresa, tipo=tipo, anio=anio
-    )
-    correlativo.ultimo_numero += 1
-    correlativo.save(update_fields=["ultimo_numero"])
-    return correlativo.ultimo_numero
-
-
-@transaction.atomic
-def contabilizar(comprobante: Comprobante, usuario) -> Comprobante:
-    """Contabiliza un borrador: valida todo y le asigna su número correlativo."""
-    comprobante = Comprobante.objects.select_for_update().get(pk=comprobante.pk)
-    _validar_permiso_escritura(usuario, comprobante.empresa)
-    _validar_editable(comprobante)
-
-    # Se revalida el período: pudo cerrarse después de crear el borrador.
-    periodo = obtener_periodo_abierto(comprobante.empresa, comprobante.fecha)
-
-    detalles = list(comprobante.detalles.select_related("cuenta"))
-    for detalle in detalles:
-        validar_cuenta_imputable(detalle.cuenta, comprobante.empresa)
-    validar_cuadratura(detalles)
-
-    comprobante.periodo = periodo
-    comprobante.anio = periodo.anio
-    comprobante.numero = _siguiente_numero(comprobante.empresa, comprobante.tipo, periodo.anio)
-    comprobante.estado = Comprobante.Estado.CONTABILIZADO
-    comprobante.contabilizado_en = timezone.now()
-    comprobante.save()
-    return comprobante
-
-
-@transaction.atomic
-def anular(comprobante: Comprobante, usuario, motivo) -> Comprobante:
+def anular(comprobante: Comprobante, usuario) -> Comprobante:
     """Anula un comprobante contabilizado (no lo borra). Exige período abierto."""
     comprobante = Comprobante.objects.select_for_update().get(pk=comprobante.pk)
     _validar_permiso_escritura(usuario, comprobante.empresa)
+    if comprobante.estado == Comprobante.Estado.ANULADO:
+        raise ComprobanteInmutable("El comprobante ya está anulado.")
     if comprobante.estado != Comprobante.Estado.CONTABILIZADO:
         raise ComprobanteInvalido("Solo se pueden anular comprobantes contabilizados.")
-    motivo = (motivo or "").strip()
-    if not motivo:
-        raise ComprobanteInvalido("El motivo de anulación es obligatorio.")
     obtener_periodo_abierto(comprobante.empresa, comprobante.fecha)
 
     comprobante.estado = Comprobante.Estado.ANULADO
-    comprobante.anulado_en = timezone.now()
-    comprobante.motivo_anulacion = motivo
+    comprobante.fue_modificado = "S"
+    comprobante.nombre_operador = usuario.get_username()[:20]
+    comprobante.fecha_ultima_modificacion = timezone.now()
     comprobante.save()
     return comprobante
-
-
-@transaction.atomic
-def eliminar_borrador(comprobante: Comprobante, usuario) -> None:
-    """Elimina un borrador (único caso en que se permite borrar)."""
-    comprobante = Comprobante.objects.select_for_update().get(pk=comprobante.pk)
-    _validar_permiso_escritura(usuario, comprobante.empresa)
-    _validar_editable(comprobante)
-    comprobante.delete()
 
 
 def totales_de_comprobante(comprobante: Comprobante):
     """(total_debe, total_haber) calculados en base de datos."""
-    agregado = comprobante.detalles.aggregate(d=Sum("debe"), h=Sum("haber"))
-    return agregado["d"] or Decimal("0.00"), agregado["h"] or Decimal("0.00")
+    agregado = comprobante.detalles.aggregate(d=Sum("monto_debe"), h=Sum("monto_haber"))
+    return agregado["d"] or Decimal("0"), agregado["h"] or Decimal("0")
+

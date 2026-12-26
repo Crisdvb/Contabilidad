@@ -1,0 +1,53 @@
+<div class="rounded-2xl bg-white dark:bg-[#0f131c] border border-slate-200 dark:border-[#273248] overflow-hidden">
+  <div class="p-4 border-b border-slate-200 dark:border-[#273248] flex items-center justify-between gap-2">
+    <div>
+      <div class="text-xs font-bold text-slate-900 dark:text-white">Asientos</div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400">Mínimo dos líneas, cada una al Debe o al Haber. El asiento debe cuadrar para insertarse.</div>
+    </div>
+    <button type="button" id="agregar-linea"
+            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-indigo-500/40 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold hover:bg-indigo-500/20">
+      <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>Agregar asiento</span>
+    </button>
+  </div>
+
+  {{ formset.management_form }}
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse min-w-[1100px]" id="tabla-lineas">
+      <thead>
+        <tr class="bg-slate-50 dark:bg-[#151b27] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#273248]">
+          <th class="py-2.5 px-2 w-[20%]">Cuenta</th>
+          <th class="py-2.5 px-2 w-[9%]">Fecha Ref.</th>
+          <th class="py-2.5 px-2 w-[9%]">Referencia</th>
+          <th class="py-2.5 px-2 w-[6%]">Auxiliar</th>
+          <th class="py-2.5 px-2 w-[5%]">CC</th>
+          <th class="py-2.5 px-2 w-[16%]">Descripción</th>
+          <th class="py-2.5 px-2 w-[9%] text-right">Debe</th>
+          <th class="py-2.5 px-2 w-[9%] text-right">Haber</th>
+          <th class="py-2.5 px-2 w-[5%] text-center">Dif.Camb.</th>
+          <th class="py-2.5 px-2 w-[6%] text-right">Tasa</th>
+          <th class="py-2.5 px-2 w-[4%]"></th>
+        </tr>
+      </thead>
+      <tbody id="lineas" class="divide-y divide-slate-200 dark:divide-[#273248] text-xs">
+        {% for f in formset %}
+        {% include "comprobantes/_linea_form.html" with f=f %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="p-4 bg-slate-50 dark:bg-[#151b27] border-t border-slate-200 dark:border-[#273248] flex flex-wrap items-center justify-between gap-3">
+    <div class="space-y-1">
+      <div id="indicador-cuadre" class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        <span>Ingresa montos para verificar partida doble</span>
+      </div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400">CC: Centro de Costos</div>
+    </div>
+    <div class="flex items-center gap-5 tabular-nums-mono">
+      <div><span class="block text-[10px] uppercase text-slate-400">Sub Totales</span><span id="total-debe" class="text-xs font-bold text-slate-900 dark:text-white">0,00</span></div>
+      <div><span class="block text-[10px] uppercase text-slate-400">&nbsp;</span><span id="total-haber" class="text-xs font-bold text-slate-900 dark:text-white">0,00</span></div>
+      <div><span class="block text-[10px] uppercase text-slate-400">Diferencia</span><span id="diferencia" class="text-xs font-bold text-amber-500">0,00</span></div>
+    </div>
+  </div>
+</div>

@@ -1,28 +1,35 @@
 {% extends "base.html" %}
 {% block title %}Períodos · {{ empresa_activa.razon_social }}{% endblock %}
 {% block content %}
-<h1 class="h3 mb-3">Períodos contables</h1>
-<div class="card">
-  <div class="table-responsive">
-    <table class="table table-sm table-hover mb-0">
-      <thead class="table-light">
-        <tr><th>Período</th><th>Desde</th><th>Hasta</th><th>Estado</th></tr>
-      </thead>
-      <tbody>
-        {% for p in periodos %}
-        <tr>
-          <td>{{ p }}</td>
-          <td>{{ p.fecha_inicio|date:"d/m/Y" }}</td>
-          <td>{{ p.fecha_fin|date:"d/m/Y" }}</td>
-          <td><span class="badge text-bg-{% if p.esta_abierto %}success{% else %}secondary{% endif %}">{{ p.get_estado_display }}</span></td>
-        </tr>
-        {% empty %}
-        <tr><td colspan="4" class="text-center text-muted py-3">
-          No hay períodos. Cree un ejercicio con <code>python manage.py crear_ejercicio --rif {{ empresa_activa.rif }} --anio AAAA</code>.
-        </td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
+<div class="max-w-4xl mx-auto space-y-4">
+  <div class="pb-3 border-b border-slate-200 dark:border-[#273248]">
+    <h1 class="text-base font-bold text-slate-900 dark:text-white">Períodos contables</h1>
+    <p class="text-xs text-slate-500 dark:text-slate-400">Control de períodos abiertos y cerrados de {{ empresa_activa.razon_social }}</p>
+  </div>
+  <div class="rounded-2xl bg-white dark:bg-[#0f131c] border border-slate-200 dark:border-[#273248] overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead>
+          <tr class="bg-slate-50 dark:bg-[#151b27] text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-[#273248]">
+            <th class="py-2.5 px-4">Período</th><th class="py-2.5 px-4">Desde</th><th class="py-2.5 px-4">Hasta</th><th class="py-2.5 px-4">Estado</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 dark:divide-[#273248]">
+          {% for p in periodos %}
+          <tr class="hover:bg-slate-50/70 dark:hover:bg-[#151b27]/60">
+            <td class="py-2.5 px-4 tabular-nums-mono font-semibold text-indigo-600 dark:text-indigo-400">{{ p }}</td>
+            <td class="py-2.5 px-4 tabular-nums-mono text-slate-700 dark:text-slate-300">{{ p.fecha_inicio|date:"d/m/Y" }}</td>
+            <td class="py-2.5 px-4 tabular-nums-mono text-slate-700 dark:text-slate-300">{{ p.fecha_fin|date:"d/m/Y" }}</td>
+            <td class="py-2.5 px-4">{% if p.esta_abierto %}<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">{{ p.get_estado_display }}</span>{% else %}<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/15 text-slate-600 dark:text-slate-300">{{ p.get_estado_display }}</span>{% endif %}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="py-8 px-4 text-center text-slate-400">
+            No hay períodos. Cree un ejercicio con <code class="text-indigo-600 dark:text-indigo-400">python manage.py crear_ejercicio --rif {{ empresa_activa.rif }} --anio AAAA</code>.
+          </td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 {% endblock %}

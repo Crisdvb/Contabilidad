@@ -18,12 +18,14 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
-from apps.core.views import home
+from apps.core.forms import LoginForm
+from apps.core.views import buscar, home
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='home'),
-    path('login/', auth_views.LoginView.as_view(), name='login'),
+    path('buscar/', buscar, name='buscar'),
+    path('login/', auth_views.LoginView.as_view(authentication_form=LoginForm), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('empresas/', include('apps.empresas.urls')),
     path('cuentas/', include('apps.cuentas.urls')),

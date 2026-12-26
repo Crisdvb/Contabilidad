@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* Modo oscuro por clase (<html class="dark">), como en la propuesta de diseño. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tailwind escanea plantillas y Python (clases generadas en formularios). */
+@source "../../templates";
+@source "../../apps";
+@source "../js";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Fuentes alojadas en el proyecto (npm run vendor las copia a static/vendor). */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("/static/vendor/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("/static/vendor/fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("/static/vendor/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700; font-display: swap; src: url("/static/vendor/fonts/inter-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/static/vendor/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("/static/vendor/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("/static/vendor/fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("/static/vendor/fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2"); }
+
+/* Cifras alineadas tabularmente. */
+.tabular-nums-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbars discretas. */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 9999px; }
+
+/* Tooltip de la barra lateral: solo con la barra contraída en escritorio. */
+.rail-tooltip { display: none !important; }
+
+@media (min-width: 1024px) {
+  aside#mainSidebar:not(.is-expanded) .rail-item-trigger:hover .rail-tooltip,
+  aside#mainSidebar:not(.is-expanded) .rail-item-trigger:focus-visible .rail-tooltip {
+    display: block !important;
+    position: fixed;
+    left: 72px;
+    background-color: #151b27;
+    color: #f8fafc;
+    border: 1px solid #273248;
+    padding: 0.3rem 0.65rem;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    z-index: 60;
+    pointer-events: none;
+  }
+}
+
+/* Impresión: solo el contenido del comprobante. */
+@media print {
+  aside#mainSidebar, header#topbar, .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+}

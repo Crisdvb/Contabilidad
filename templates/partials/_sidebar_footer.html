@@ -1,0 +1,28 @@
+{% load ui %}
+<div class="flex flex-row lg:flex-col items-center lg:items-stretch gap-1.5 lg:pt-2 lg:border-t border-slate-200 dark:border-[#273248] shrink-0">
+  <button id="themeToggleBtn" type="button" aria-label="Cambiar tema"
+          class="rail-item-trigger relative h-10 lg:h-9 w-10 lg:w-full rounded-xl flex items-center justify-center lg:justify-start gap-2.5 px-0 lg:px-2.5 text-[13px] font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1c2434] hover:text-slate-900 dark:hover:text-white transition-colors">
+    <i id="themeIcon" data-lucide="sun" class="w-4 h-4 shrink-0"></i>
+    <span id="themeSidebarLabel" class="sidebar-expandable hidden truncate">Modo Claro</span>
+    <span id="themeTooltip" class="rail-tooltip">Cambiar a Modo Claro</span>
+  </button>
+
+  <form method="post" action="{% url 'logout' %}" class="contents">
+    {% csrf_token %}
+    <button type="submit" aria-label="Cerrar sesión"
+            class="rail-item-trigger relative h-10 lg:h-9 w-10 lg:w-full rounded-xl flex items-center justify-center lg:justify-start gap-2.5 px-0 lg:px-2.5 text-[13px] font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1c2434] hover:text-slate-900 dark:hover:text-white transition-colors">
+      <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
+      <span class="sidebar-expandable hidden truncate">Cerrar sesión</span>
+      <span class="rail-tooltip">Cerrar sesión</span>
+    </button>
+  </form>
+
+  <div class="rail-item-trigger relative flex items-center gap-2.5 lg:px-1.5 py-1 rounded-xl" tabindex="0">
+    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-600 to-emerald-500 text-white text-xs font-bold flex items-center justify-center shrink-0">{{ user|iniciales }}</div>
+    <div class="sidebar-expandable hidden leading-tight min-w-0">
+      <div class="text-xs font-semibold text-slate-900 dark:text-white truncate">{{ user.get_username }}</div>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">{% if rol_activo %}{{ rol_activo|lower|capfirst }}{% else %}Sesión activa{% endif %}</div>
+    </div>
+    <span class="rail-tooltip">{{ user.get_username }}{% if rol_activo %} · {{ rol_activo|lower|capfirst }}{% endif %}</span>
+  </div>
+</div>

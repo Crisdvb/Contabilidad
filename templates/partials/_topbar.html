@@ -1,0 +1,51 @@
+<header id="topbar" class="min-h-[48px] bg-white dark:bg-[#0f131c] border-b border-slate-200 dark:border-[#273248] px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+  <div class="flex flex-wrap items-center gap-2 min-w-0">
+    {# Empresa activa: cada <option> lleva su URL de activación; app.js envía el formulario al cambiar. #}
+    <form method="post" id="formEmpresa" data-auto-submit class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#151b27] border border-slate-200 dark:border-[#273248] text-xs">
+      {% csrf_token %}
+      <i data-lucide="building-2" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>
+      <select aria-label="Empresa activa" data-action-from-option class="bg-transparent font-medium text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer max-w-[16rem] truncate">
+        {% if not empresa_activa %}<option value="" selected>Seleccionar empresa</option>{% endif %}
+        {% for e in empresas_usuario %}
+        <option class="bg-white dark:bg-[#151b27]" data-action="{% url 'empresas:activar' e.pk %}" {% if e == empresa_activa %}selected{% endif %}>{{ e.razon_social }} - {{ e.rif }}</option>
+        {% endfor %}
+      </select>
+    </form>
+
+    {% if empresa_activa %}
+    <form method="post" action="{% url 'empresas:activar_periodo' %}" data-auto-submit class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#151b27] border border-slate-200 dark:border-[#273248] text-xs">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <span class="w-2 h-2 rounded-full shrink-0 {% if periodo_activo and not periodo_activo.esta_abierto %}bg-rose-500{% elif periodo_activo %}bg-emerald-500{% else %}bg-slate-400{% endif %}"></span>
+      <select name="periodo" aria-label="Período contable" class="bg-transparent font-medium text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
+        <option class="bg-white dark:bg-[#151b27]" value="todos" {% if not periodo_activo %}selected{% endif %}>Todos los períodos</option>
+        {% for p in periodos_empresa %}
+        <option class="bg-white dark:bg-[#151b27]" value="{{ p.pk }}" {% if p == periodo_activo %}selected{% endif %}>{{ p.fecha_inicio|date:"F Y"|capfirst }} · {{ p.get_estado_display }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    {% endif %}
+
+    <span id="breadcrumbTrail" class="hidden md:inline-block text-xs text-slate-500 dark:text-slate-400 tabular-nums-mono ml-1 truncate">
+      {{ breadcrumb }}
+    </span>
+  </div>
+
+  {% if empresa_activa %}
+  <div class="flex items-center gap-2 shrink-0 no-print">
+    <button type="button" data-open-search
+            class="hidden sm:inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#273248] bg-slate-50 dark:bg-[#151b27] text-xs text-slate-600 dark:text-slate-300 hover:border-indigo-500 transition-colors">
+      <i data-lucide="search" class="w-3.5 h-3.5"></i>
+      <span>Buscar...</span>
+      <kbd class="px-1.5 py-0.5 text-[10px] rounded bg-white dark:bg-[#0f131c] border border-slate-200 dark:border-[#273248] tabular-nums-mono">Ctrl K</kbd>
+    </button>
+    {% if puede_escribir %}
+    <a href="{% url 'comprobantes:crear' %}"
+       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+      <span>Nuevo Comprobante</span>
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</header>
