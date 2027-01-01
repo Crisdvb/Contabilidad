@@ -1,0 +1,23 @@
+Estos comandos se usan antes de escribir las acciones que la IA debe realizar:
+
+/generative_ui: Crea una gráfica interactiva en lugar de un bloque de texto simple.
+
+/grill-me: Antes de actuar, realiza una serie de preguntas para luego retorna la respuesta de lo que hará.
+
+/goal: No se detiene a preguntar nada. Solo trabaja, revisa y corrige.
+
+/btw: Si se encuentra trabajando y surge alguna duda. Con este comando se puede realizar la pregunta sin interrumpir el proceso actual.
+
+/learn: Convierte en una regla o skill alguna condición mencionada.
+
+/automation: Se le indica que hacer y cuando para que la tarea se repita sola.
+
+/plan: Antes de tocar un archivo, muestra un plan para luego aprobarse.
+
+/compact: Resume la conversación cuando es muy larga para liberar memoria y no perder el hilo.
+
+------------------------ COMANDOS PARA PLANES PAGOS ------------------------
+
+/boost: Para errores complicados varios agentes proponen la solución, la atacan y la vuelven a comprobar.
+
+/teamwork: Arma un equipo completo de agentes para proyectos de varios días.
