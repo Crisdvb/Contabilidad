@@ -1,4 +1,6 @@
 .venv/
+venv/
+graphify-out/
 __pycache__/
 *.py[cod]
 .env
